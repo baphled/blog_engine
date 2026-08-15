@@ -30,8 +30,14 @@ module BlogEngine
     
     def update
       @article = current_author.articles.find params[:id]
+      was_published = @article.published
       publish_article if params[:commit] == 'Publish'
       
+      if was_published
+        params[:blog_engine_article].delete :title
+        params[:blog_engine_article].delete :slug
+      end
+
       if @article.update_attributes params[:blog_engine_article]
         redirect_to blog_engine_articles_path
       else
@@ -43,6 +49,19 @@ module BlogEngine
       @article = BlogEngine::Article.find params[:id]
     end
     
+    def destroy
+      @article = current_author.articles.find params[:id]
+
+      if @article.published
+        flash[:error] = 'Published articles cannot be deleted'
+      else
+        @article.destroy
+        flash[:notice] = 'Article deleted'
+      end
+
+      redirect_to blog_engine_articles_path
+    end
+
     def article
       date = Date.new params[:year].to_i, params[:month].to_i
       @article = BlogEngine::Article

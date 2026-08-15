@@ -13,7 +13,6 @@ module BlogEngine
     field :published_at, :type => Date
     field :published, :type => Boolean, :default => false
     
-    attr_reader :published
     
     slug :title
         
